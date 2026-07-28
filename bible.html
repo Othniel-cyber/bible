@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0a1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="La Manne de Vie - La Bible en français simplifié">
+  <title>La Manne de Vie</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✝</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0f0c08;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loader-content {
+      text-align: center;
+      padding: 20px;
+    }
+    .bible-wing-container {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 30px;
+    }
+    .bible-book {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80px;
+      height: 100px;
+      background: linear-gradient(135deg, #d4a843, #b8922e);
+      border-radius: 4px;
+      z-index: 2;
+      box-shadow: 0 0 40px rgba(212, 168, 67, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: #0f0c08;
+    }
+    .bible-book .cross-icon-load {
+      font-size: 36px;
+      line-height: 1;
+    }
+    .wing {
+      position: absolute;
+      top: 50%;
+      width: 70px;
+      height: 50px;
+      z-index: 1;
+      transform-origin: center center;
+    }
+    .wing-left {
+      right: 50%;
+      margin-right: 30px;
+      animation: wingFlapLeft 0.6s ease-in-out infinite alternate;
+    }
+    .wing-right {
+      left: 50%;
+      margin-left: 30px;
+      animation: wingFlapRight 0.6s ease-in-out infinite alternate;
+    }
+    .wing svg {
+      width: 100%;
+      height: 100%;
+    }
+    @keyframes wingFlapLeft {
+      0% { transform: translateY(-50%) rotate(-15deg) scaleX(1); }
+      100% { transform: translateY(-50%) rotate(-35deg) scaleX(0.9); }
+    }
+    @keyframes wingFlapRight {
+      0% { transform: translateY(-50%) rotate(15deg) scaleX(1); }
+      100% { transform: translateY(-50%) rotate(35deg) scaleX(0.9); }
+    }
+    .glow-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 2px solid rgba(212, 168, 67, 0.15);
+      animation: ringPulse 2s ease-in-out infinite;
+    }
+    .glow-ring-2 {
+      width: 120px;
+      height: 120px;
+      animation-delay: 0.5s;
+      border-color: rgba(212, 168, 67, 0.08);
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+      50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    }
+    .loader-title {
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, #d4a843, #fff8dc, #d4a843);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+    .loading-bar-wrap {
+      width: 260px;
+      height: 4px;
+      background: rgba(212, 168, 67, 0.15);
+      border-radius: 4px;
+      margin: 0 auto 14px;
+      overflow: hidden;
+    }
+    .loading-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #d4a843, #fff8dc);
+      border-radius: 4px;
+      animation: loadBar 2s ease-in-out forwards;
+    }
+    @keyframes loadBar {
+      0% { width: 0%; }
+      30% { width: 35%; }
+      60% { width: 65%; }
+      100% { width: 100%; }
+    }
+    .loader-sub {
+      color: #8a7d65;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+    }
+    .loader-sub span {
+      animation: dots 1.5s steps(4, end) infinite;
+      display: inline-block;
+      width: 20px;
+      text-align: left;
+    }
+    @keyframes dots {
+      0% { content: ''; }
+      25% { content: '.'; }
+      50% { content: '..'; }
+      75% { content: '...'; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-screen">
+    <div class="loader-content">
+      <div class="bible-wing-container">
+        <div class="glow-ring"></div>
+        <div class="glow-ring glow-ring-2"></div>
+        <div class="wing wing-left">
+          <svg viewBox="0 0 70 50" fill="none">
+            <path d="M70 25 C55 10, 30 5, 5 15 C2 16, 0 18, 0 20 C0 22, 2 24, 5 25 C2 26, 0 28, 0 30 C0 32, 2 34, 5 35 C30 45, 55 40, 70 25Z" fill="url(#wingGrad)" opacity="0.8"/>
+            <defs>
+              <linearGradient id="wingGrad" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d4a843"/>
+                <stop offset="100%" stop-color="#8B4513"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="wing wing-right">
+          <svg viewBox="0 0 70 50" fill="none">
+            <path d="M0 25 C15 10, 40 5, 65 15 C68 16, 70 18, 70 20 C70 22, 68 24, 65 25 C68 26, 70 28, 70 30 C70 32, 68 34, 65 35 C40 45, 15 40, 0 25Z" fill="url(#wingGradR)" opacity="0.8"/>
+            <defs>
+              <linearGradient id="wingGradR" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#d4a843"/>
+                <stop offset="100%" stop-color="#8B4513"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="bible-book">
+          <span class="cross-icon-load">✝</span>
+        </div>
+      </div>
+      <h2 class="loader-title">La Manne de Vie</h2>
+      <div class="loading-bar-wrap">
+        <div class="loading-bar-fill"></div>
+      </div>
+      <p class="loader-sub">Chargement de la Bible<span>...</span></p>
+    </div>
+  </div>
+
+  <div id="app">
+    <header id="main-header">
+      <div class="header-top">
+        <button id="menu-btn" class="icon-btn" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h1 class="logo-text">La Manne de Vie</h1>
+        <button id="settings-btn" class="icon-btn" aria-label="Paramètres">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+      <div class="search-container">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Rechercher un livre, un verset..." autocomplete="off">
+        <div id="search-suggestions" class="suggestions hidden"></div>
+      </div>
+      <div id="breadcrumb" class="breadcrumb hidden">
+        <button class="breadcrumb-btn" data-action="home">🏠</button>
+        <span class="breadcrumb-sep">›</span>
+        <span id="bc-testament" class="breadcrumb-item"></span>
+        <span class="breadcrumb-sep">›</span>
+        <span id="bc-book" class="breadcrumb-item"></span>
+        <span class="breadcrumb-sep">›</span>
+        <span id="bc-chapter" class="breadcrumb-item"></span>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <div id="view-home" class="view active">
+        <div class="home-banner">
+          <div class="cross-icon">✝</div>
+          <h2>La Manne de Vie</h2>
+          <p class="subtitle">La Bonne Nouvelle de la Justice de Dieu</p>
+          <p class="tagline">Un français simple pour comprendre le message de Dieu</p>
+        </div>
+
+        <div class="testament-section">
+          <div class="testament-card" data-testament="ancien">
+            <div class="testament-icon">📜</div>
+            <h3>Les Écritures Anciennes</h3>
+            <p>L'héritage d'Israël - La Loi, les Prophètes et les Psaumes</p>
+            <span class="book-count" id="at-count"></span>
+          </div>
+        </div>
+
+        <div class="testament-section">
+          <div class="testament-card" data-testament="nouveau">
+            <div class="testament-icon">📖</div>
+            <h3>La Bonne Nouvelle</h3>
+            <p>Le message de Jésus-Christ - La vie, la grâce et la liberté</p>
+            <span class="book-count" id="nt-count"></span>
+          </div>
+        </div>
+
+        <div class="daily-verse-card" id="daily-verse">
+          <p class="daily-label">✨ Verset du jour</p>
+          <p class="daily-text" id="daily-verse-text"></p>
+          <p class="daily-ref" id="daily-verse-ref"></p>
+        </div>
+      </div>
+
+      <div id="view-testament" class="view">
+        <h2 class="section-title" id="testament-title"></h2>
+        <div id="books-list" class="books-grid"></div>
+      </div>
+
+      <div id="view-chapters" class="view">
+        <h2 class="section-title" id="book-title"></h2>
+        <div id="chapters-grid" class="chapters-grid"></div>
+      </div>
+
+      <div id="view-verses" class="view">
+        <div class="verses-header">
+          <h2 class="section-title" id="verses-title"></h2>
+          <div class="highlight-tools">
+            <button id="highlight-mode-btn" class="tool-btn" title="Mode surlignage">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span>Surligner</span>
+            </button>
+            <div id="color-picker" class="color-picker hidden">
+              <button class="color-dot" data-color="#c8a951" style="background:#c8a951" title="Or"></button>
+              <button class="color-dot" data-color="#e06c75" style="background:#e06c75" title="Rouge"></button>
+              <button class="color-dot" data-color="#98c379" style="background:#98c379" title="Vert"></button>
+              <button class="color-dot" data-color="#ff7f50" style="background:#ff7f50" title="Corail"></button>
+              <button class="color-dot" data-color="#c678dd" style="background:#c678dd" title="Violet"></button>
+              <button class="color-dot" data-color="#8b0000" style="background:#8b0000" title="Bordeaux"></button>
+            </div>
+          </div>
+        </div>
+        <div id="verses-content" class="verses-content"></div>
+        <div class="chapter-nav">
+          <button id="prev-chapter" class="nav-btn">← Précédent</button>
+          <button id="next-chapter" class="nav-btn">Suivant →</button>
+        </div>
+      </div>
+    </main>
+
+    <div id="sidebar" class="sidebar hidden">
+      <div class="sidebar-overlay" id="sidebar-overlay"></div>
+      <div class="sidebar-content">
+        <div class="sidebar-header">
+          <h2>Menu</h2>
+          <button id="close-sidebar" class="icon-btn">✕</button>
+        </div>
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-view="home">
+            <span class="nav-icon">🏠</span> Accueil
+          </button>
+          <button class="nav-item" data-view="notes">
+            <span class="nav-icon">📝</span> Bloc-notes
+          </button>
+          <button class="nav-item" data-view="highlights">
+            <span class="nav-icon">🎨</span> Mes Surlignages
+          </button>
+          <button class="nav-item" data-view="bookmarks">
+            <span class="nav-icon">🔖</span> Mes Signets
+          </button>
+          <button class="nav-item" data-view="settings">
+            <span class="nav-icon">⚙️</span> Paramètres
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <p>✝ La Manne de Vie</p>
+          <p class="version-text">Version 1.0 - Hors ligne</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="chat-container" class="chat-container hidden">
+      <div class="chat-header">
+        <span>🤖 Assistant Biblique</span>
+        <button id="close-chat" class="icon-btn">✕</button>
+      </div>
+      <div id="chat-messages" class="chat-messages">
+        <div class="chat-msg bot">
+          <p>Bienvenue ! Je suis l'assistant de <strong>La Manne de Vie</strong>. Posez-moi vos questions sur la Bible !</p>
+          <p class="chat-examples">Exemples : <em>Qui est Jésus ? Quand est mort Jésus ? Qu'est-ce que la grâce ?</em></p>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" placeholder="Posez votre question biblique...">
+        <button id="send-chat" class="send-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <button id="chat-fab" class="chat-fab" title="Assistant Biblique">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
+
+    <div id="view-notes" class="view">
+      <div class="notes-container">
+        <div class="notes-header">
+          <h2>📝 Bloc-notes</h2>
+          <button id="new-note-btn" class="btn-primary">+ Nouvelle note</button>
+        </div>
+        <div id="notes-list" class="notes-list"></div>
+        <div id="note-editor" class="note-editor hidden">
+          <input type="text" id="note-title" placeholder="Titre de la note...">
+          <textarea id="note-content" placeholder="Écrivez votre note ici..."></textarea>
+          <div class="note-editor-actions">
+            <button id="save-note" class="btn-primary">Enregistrer</button>
+            <button id="delete-note" class="btn-danger">Supprimer</button>
+            <button id="close-note" class="btn-secondary">Fermer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-highlights" class="view">
+      <div class="highlights-container">
+        <h2>🎨 Mes Surlignages</h2>
+        <div id="highlights-list" class="highlights-list"></div>
+      </div>
+    </div>
+
+    <div id="view-bookmarks" class="view">
+      <div class="bookmarks-container">
+        <h2>🔖 Mes Signets</h2>
+        <div id="bookmarks-list" class="bookmarks-list"></div>
+      </div>
+    </div>
+
+    <div id="view-settings" class="view">
+      <div class="settings-container">
+        <h2>⚙️ Paramètres</h2>
+        <div class="setting-group">
+          <label>Taille du texte</label>
+          <div class="font-size-control">
+            <button id="font-decrease" class="btn-secondary">A-</button>
+            <span id="font-size-display">16px</span>
+            <button id="font-increase" class="btn-secondary">A+</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>Mode sombre</label>
+          <label class="toggle">
+            <input type="checkbox" id="dark-mode-toggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-group">
+          <label>Notifications du verset du jour</label>
+          <label class="toggle">
+            <input type="checkbox" id="daily-verse-toggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-group">
+          <button id="export-data" class="btn-primary">Exporter mes données</button>
+        </div>
+        <div class="setting-group">
+          <button id="clear-data" class="btn-danger">Effacer toutes les données</button>
+        </div>
+        <div class="settings-about">
+          <p>✝ <strong>La Manne de Vie</strong></p>
+          <p>Version 1.0</p>
+          <p>La Bonne Nouvelle de la Justice de Dieu</p>
+          <p class="offline-badge">🟢 Fonctionne hors ligne</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="bible-data.js"></script>
+  <script src="bible-data-nt.js"></script>
+  <script src="chat-ai.js"></script>
+  <script src="app.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loading-screen').classList.add('hidden');
+      }, 2200);
+    });
+  </script>
+</body>
+</html>
